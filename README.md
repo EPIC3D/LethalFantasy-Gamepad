@@ -57,7 +57,7 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 
 ## Install
 
-Unzip into the game folder (BepInEx 5 required). The file goes to
+Unzip into the game folder ([BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, 5.4.x) required). The file goes to
 `BepInEx/plugins/LethalFantasyGamepad/LFGamepad.dll`.
 
 ## Settings
