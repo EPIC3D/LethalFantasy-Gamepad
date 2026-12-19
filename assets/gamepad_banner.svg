@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 180" width="600" height="180">
+<defs><clipPath id="clip"><rect width="600" height="180" rx="16"/></clipPath></defs>
+<rect width="600" height="180" rx="16" fill="#17151f"/>
+<g clip-path="url(#clip)">
+<g transform="translate(10 4) scale(0.6) translate(-40 -30)">
+<circle cx="180" cy="172" r="138" fill="#1c1a28"/>
+<circle cx="180" cy="172" r="100" fill="#221f31"/>
+<polygon points="146,262 214,262 236,120 124,120" fill="#A3E635" opacity="0.06"/>
+<path d="M140 290 L148 266 H212 L220 290 Z" fill="#2e2a38"/>
+<ellipse cx="180" cy="266" rx="34" ry="7" fill="#3a3546"/>
+<ellipse cx="180" cy="265" rx="24" ry="4" fill="#A3E635" opacity="0.35"/>
+<rect x="132" y="288" width="96" height="10" rx="3" fill="#2a2634"/>
+<ellipse cx="180" cy="168" rx="128" ry="34" fill="none" stroke="#A3E635" stroke-width="2" stroke-dasharray="4 6" opacity="0.35" transform="rotate(-8 180 168)"/>
+<g transform="translate(180 164) rotate(-6) scale(0.6) translate(-178 -196)">
+<path d="M62 150 Q64 112 104 110 H252 Q292 112 294 150 L312 236 Q318 276 284 280 Q260 282 246 256 L230 232 H126 L110 256 Q96 282 72 280 Q38 276 44 236 Z" fill="#2a2340" stroke="#A3E635" stroke-width="5" stroke-opacity="0.7"/>
+<path d="M70 150 Q72 120 104 118 H252 Q284 120 286 150" fill="none" stroke="#3d3458" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#A3E635" stroke-width="3.5" stroke-linecap="round" opacity="0.75" fill="none"><path d="M150 134 L156 126 L162 134"/><path d="M170 126 V136 M166 131 H174"/><path d="M184 126 L190 136 L196 126"/><path d="M204 126 V136 L210 131"/></g>
+<g fill="#3a3255"><rect x="96" y="152" width="16" height="44" rx="4"/><rect x="82" y="166" width="44" height="16" rx="4"/></g>
+<circle cx="104" cy="174" r="5" fill="#A3E635"/>
+<circle cx="148" cy="214" r="20" fill="#18151f"/><circle cx="148" cy="214" r="12" fill="#7ee8fa" opacity="0.85"/><circle cx="144" cy="210" r="4" fill="#fff" opacity="0.7"/>
+<circle cx="208" cy="214" r="20" fill="#18151f"/><circle cx="208" cy="214" r="12" fill="#7ee8fa" opacity="0.85"/><circle cx="204" cy="210" r="4" fill="#fff" opacity="0.7"/>
+<polygon points="252,134 266,150 252,166 238,150" fill="#A3E635"/><polygon points="252,138 260,150 244,150" fill="#fff" opacity="0.45"/>
+<polygon points="228,158 242,174 228,190 214,174" fill="#b57bff"/><polygon points="228,162 236,174 220,174" fill="#fff" opacity="0.4"/>
+<polygon points="276,158 290,174 276,190 262,174" fill="#f472b6"/><polygon points="276,162 284,174 268,174" fill="#fff" opacity="0.4"/>
+<polygon points="252,182 266,198 252,214 238,198" fill="#2ee0c4"/><polygon points="252,186 260,198 244,198" fill="#fff" opacity="0.4"/>
+</g>
+<g fill="#A3E635"><circle cx="110" cy="230" r="3" opacity="0.7"/><circle cx="252" cy="110" r="2.5" opacity="0.8"/><circle cx="96" cy="120" r="2.2" opacity="0.6"/><circle cx="262" cy="228" r="2.6" opacity="0.6"/></g>
+<path d="M122 92 Q122 101 131 101 Q122 101 122 110 Q122 101 113 101 Q122 101 122 92 Z" fill="#fff"/>
+<path d="M264 196 Q264 202 270 202 Q264 202 264 208 Q264 202 258 202 Q264 202 264 196 Z" fill="#A3E635"/>
+</g>
+<path d="M572 22 L573.2 25.8 L577 27 L573.2 28.2 L572 32 L570.8 28.2 L567 27 L570.8 25.8 Z" fill="#fff"/>
+<path d="M560 140 L560.8 142.6 L563.4 143.4 L560.8 144.2 L560 146.8 L559.2 144.2 L556.6 143.4 L559.2 142.6 Z" fill="#A3E635"/>
+</g>
+<g font-family="Segoe UI, Inter, Helvetica, Arial, sans-serif">
+<text x="198" y="62" font-size="13" letter-spacing="3" fill="#8f8a9c">LETHALFANTASY</text>
+<text x="196" y="106" font-size="40" font-weight="500" letter-spacing="-0.5" fill="#f5f3fa">Controller<tspan fill="#A3E635">Support</tspan></text>
+<text x="198" y="136" font-size="15" fill="#a9a3b5">Pick up and play</text>
+</g>
+</svg>

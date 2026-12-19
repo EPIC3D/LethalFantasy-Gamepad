@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+GamePath.props
+.vs/
+.vscode/
+.idea/
+*.user
+*.dll
+*.pdb
+CLAUDE.md
+CLAUDE.local.md
+**/HANDOFF*.md
