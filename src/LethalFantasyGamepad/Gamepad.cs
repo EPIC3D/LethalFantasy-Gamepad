@@ -26,10 +26,20 @@ namespace LethalFantasyGamepad
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
         static readonly int myPid = System.Diagnostics.Process.GetCurrentProcess().Id;
-        /// The game window is in front (Application.isFocused is unreliable under XR).
-        internal static bool Focused { get { if (Application.isFocused) return true; GetWindowThreadProcessId(GetForegroundWindow(), out int pid); return pid == myPid; } }
+        /// The game window is in front, as Windows sees it: Application.isFocused can be wrong both ways (under XR, or
+        /// started in the background), and our clicks and keys would then go to another program.
+        internal static bool Focused { get { GetWindowThreadProcessId(GetForegroundWindow(), out int pid); return pid == myPid; } }
 
         internal static bool Held(B b) => (Now & b) != 0;
+        /// The bag is the top screen. It is closed with the inventory key; Escape would open the pause menu instead.
+        internal static bool InBag
+        {
+            get
+            {
+                var ui = GameUI.Instance;
+                return ui != null && ui.bagCanvas != null && ui.bagCanvas.enabled && ui.lastCanvasCloseAction == null && !PauseMenu.IsPaused;
+            }
+        }
         internal static bool Pressed(B b) => (Now & b) != 0 && (Prev & b) == 0;
 
         internal static void Poll()
@@ -43,6 +53,7 @@ namespace LethalFantasyGamepad
             if (Connected != was)
             {
                 Plugin.Log.LogInfo(Connected ? $"Gamepad connected ({Kind})." : "Gamepad disconnected.");
+                if (Connected) Rumble.Reconnect();
                 try { if (KiriInputManager.Instance != null) KiriInputManager.Instance.RefreshKeyStrings(); } catch { }
             }
             float dz = Plugin.Deadzone.Value;
@@ -166,7 +177,10 @@ namespace LethalFantasyGamepad
             SetCursorPos(p.x + Mathf.RoundToInt(delta.x), p.y - Mathf.RoundToInt(delta.y));
         }
         internal static void LeftButton(bool down) => mouse_event(down ? 0x2 : 0x4, 0, 0, 0, IntPtr.Zero);
+        internal static void RightButton(bool down) => mouse_event(down ? 0x8 : 0x10, 0, 0, 0, IntPtr.Zero);
         internal static void Wheel(int clicks) => mouse_event(0x800, 0, 0, clicks * 120, IntPtr.Zero);
+        [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
+        internal static void KeyHold(byte vk, bool down) => keybd_event(vk, (byte)MapVirtualKey(vk, 0), down ? 0 : 2, IntPtr.Zero);
         internal static void Key(byte vk) { keybd_event(vk, 0, 0, IntPtr.Zero); keybd_event(vk, 0, 2, IntPtr.Zero); }
     }
 
@@ -192,6 +206,7 @@ namespace LethalFantasyGamepad
             if (!Pad.Connected || !Pad.Focused) { Release(); return; }
             if (Pad.Pressed(Pad.B.Start)) Pad.Key(0x1B);
             bool menu = Cursor.lockState != CursorLockMode.Locked;
+            HandleWithCare.Tick(!menu);
             if (!menu) { Touchpad.Tick(false); if (clickHeld) { Pad.LeftButton(false); clickHeld = false; } return; }
 
             Vector2 dir = Pad.L;
@@ -206,12 +221,12 @@ namespace LethalFantasyGamepad
             Touchpad.Tick(true);
             bool a = Pad.Held(Pad.B.South) || Pad.Held(Pad.B.Touch);
             if (a != clickHeld) { Pad.LeftButton(a); clickHeld = a; }
-            if (Pad.Pressed(Pad.B.East)) Pad.Key(0x1B);
+            if (Pad.Pressed(Pad.B.East) && !Pad.InBag) Pad.Key(0x1B);   // in the bag B is the inventory key (GamepadKeys)
         }
 
 
 
-        internal static void Release() { if (clickHeld) { Pad.LeftButton(false); clickHeld = false; } }
+        internal static void Release() { HandleWithCare.Release(); if (clickHeld) { Pad.LeftButton(false); clickHeld = false; } }
     }
 
     /// Gameplay: OR the pad into the game's key states (keyboard keeps working).
@@ -219,19 +234,23 @@ namespace LethalFantasyGamepad
     internal static class GamepadKeys
     {
         static bool sprintLatch;
+        static Pad.B blocked;   // held since a menu was open: ignored until released (B closes a menu, it must not crouch too)
 
         static bool Prefix(KiriKeyboardController __instance, PlayerDriver playerDriver)
         {
             Pad.Poll();
             if (!Pad.Connected) return true;
-            if (playerDriver == null) return false;
             bool play = Cursor.lockState == CursorLockMode.Locked;
+            blocked = play ? blocked & Pad.Now : Pad.Now;
+            if (playerDriver == null) return false;
+            bool bag = !play && Pad.InBag;
             if (Pad.Pressed(Pad.B.LS)) sprintLatch = true;
             if (Pad.L.magnitude < 0.3f) sprintLatch = false;
             foreach (var m in __instance.keys.Values)
             {
                 bool on = __instance.keybinds[m.key].IsOn(__instance);
                 if (play) on |= PadKey(m.key);
+                else if (bag && m.key == KiriKey.Inventory) on |= Pad.Held(Pad.B.North) || Pad.Held(Pad.B.East);
                 m.SinglePressBehaviour(on);
             }
             // KiriController.Update (base) body:
@@ -239,6 +258,9 @@ namespace LethalFantasyGamepad
             if (__instance.disableRightClick && Input.GetMouseButtonUp(1)) __instance.disableRightClick = false;
             return false;
         }
+
+        internal static bool Held(Pad.B b) => Pad.Held(b & ~blocked);
+        internal static bool HeldSinceMenu(Pad.B b, bool play) => play ? Held(b) : Pad.Held(b);
 
         static bool PadKey(KiriKey k)
         {
@@ -248,13 +270,13 @@ namespace LethalFantasyGamepad
                 case KiriKey.Right: return Pad.L.x > 0.5f;
                 case KiriKey.Up: return Pad.L.y > 0.5f;
                 case KiriKey.Down: return Pad.L.y < -0.5f;
-                case KiriKey.Jump: return Pad.Held(Pad.B.South);
-                case KiriKey.Crouch: return Pad.Held(Pad.B.East);
-                case KiriKey.Interact: return Pad.Held(Pad.B.West);
-                case KiriKey.Inventory: return Pad.Held(Pad.B.North);
-                case KiriKey.Use: return Pad.Held(Pad.B.RT);
-                case KiriKey.Throw: return Pad.Held(Pad.B.LT);
-                case KiriKey.Drop: return Pad.Held(Pad.B.Down) || Pad.Held(Pad.B.Back);
+                case KiriKey.Jump: return Held(Pad.B.South);
+                case KiriKey.Crouch: return Held(Pad.B.East);
+                case KiriKey.Interact: return Held(Pad.B.West);
+                case KiriKey.Inventory: return Held(Pad.B.North);
+                case KiriKey.Use: return Held(Pad.B.RT);
+                case KiriKey.Throw: return Held(Pad.B.LT);
+                case KiriKey.Drop: return Held(Pad.B.Down) || Held(Pad.B.Back);
                 case KiriKey.Sprint: return sprintLatch;
                 case KiriKey.InventoryShiftLeft: return Pad.Pressed(Pad.B.LB);
                 case KiriKey.InventoryShiftRight: return Pad.Pressed(Pad.B.RB);
@@ -302,7 +324,7 @@ namespace LethalFantasyGamepad
         [HarmonyPostfix, HarmonyPatch(nameof(KiriInputManager.GetVerticalAxis))] static void V(ref float __result) { if (Play) __result = Pad.L.y; }
     }
 
-    /// Right stick turns (yaw only; the head does pitch). With General.SnapTurn > 0 a flick
+    /// Right stick turns, and looks up / down on the flat screen (in VR the head does that). With General.SnapTurn > 0 a flick
     /// turns one step; otherwise smooth at Gamepad.TurnSpeed.
     [HarmonyPatch(typeof(PlayerDriver), "UpdateAim")]
     internal static class GamepadTurn
@@ -325,6 +347,8 @@ namespace LethalFantasyGamepad
                 else if (Mathf.Abs(x) < 0.3f) flicked = false;
             }
             else rr.y += x * Plugin.TurnSpeed.Value * Time.deltaTime;
+            // Up / down: the game clamps it right after.
+            if (!VrMod.Active) rr.x -= Pad.R.y * Plugin.LookSpeed.Value * (Plugin.InvertLook.Value ? -1f : 1f) * Time.deltaTime;
         }
     }
 }

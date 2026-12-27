@@ -31,6 +31,7 @@ namespace LethalFantasyGamepad
         internal static void Update()
         {
             float now = Time.unscaledTime, low = 0, high = 0;
+            float kick = Mathf.Clamp01(Plugin.RumbleStrength.Value);   // the spin-up kick follows the strength setting too
             for (int i = pulses.Count - 1; i >= 0; i--)
             {
                 var p = pulses[i];
@@ -41,7 +42,7 @@ namespace LethalFantasyGamepad
                 float rest = (p.end - now) / p.dur;
                 float k = rest > 0.3f ? 1f : rest / 0.3f;
                 float pl = p.low * k, ph = p.high * k;
-                if (age < 0.04f) { pl = Mathf.Max(pl, p.low > 0.05f ? 1f : 0f); ph = Mathf.Max(ph, p.high > 0.05f ? 1f : 0f); }
+                if (age < 0.04f) { pl = Mathf.Max(pl, p.low > 0.05f ? kick : 0f); ph = Mathf.Max(ph, p.high > 0.05f ? kick : 0f); }
                 low = Mathf.Max(low, pl); high = Mathf.Max(high, ph);
             }
             if (low < 0.22f) low = 0; if (high < 0.22f) high = 0;   // motors only rattle at low power: cut the tail
@@ -51,6 +52,9 @@ namespace LethalFantasyGamepad
             sentLow = low; sentHigh = high; nextResend = now + 0.5f;
             if (Pad.Kind == "XInput") XSet(low, high); else Ds4.Set(low, high);
         }
+
+        /// A pad was plugged in: drop the old HID handle and send once, which opens the new device (and its touchpad).
+        internal static void Reconnect() { sentLow = sentHigh = -1; Ds4.Close(); }
 
         internal static void Stop() { pulses.Clear(); sentLow = sentHigh = -1; XSet(0, 0); Ds4.Set(0, 0); }
 
@@ -70,6 +74,8 @@ namespace LethalFantasyGamepad
         static bool ds5;   // DualSense / DualSense Edge (untested): USB output report 0x02
         static float nextTry;
         static bool logged;
+
+        internal static void Close() { h?.Dispose(); h = null; nextTry = 0f; }
 
         internal static void Set(float low, float high)
         {
@@ -192,11 +198,16 @@ namespace LethalFantasyGamepad
     /// Giant footsteps. The game only shakes the camera when the player is close (none in the lobby),
     /// so this follows the SimHub-Haptics approach: intensity from the giant's height and the game's
     /// shockwave range, so big giants are felt from further away.
+    /// Other mods may mute a step or hold its shake back (RealityCheck stops the call and repeats it when the
+    /// ground wave arrives). HarmonyX runs this prefix every time, so it goes last and skips stopped calls.
     [HarmonyPatch(typeof(Armature), "PlayFootstepScreenShake")]
     internal static class RumbleOnFootstep
     {
-        static void Prefix(Armature __instance, float volumeModifier, float playerDistance, float scale)
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.Last)]
+        static void Prefix(Armature __instance, float volumeModifier, float playerDistance, float scale, bool __runOriginal)
         {
+            if (!__runOriginal) return;
             try
             {
                 if (__instance == null || __instance.giantess == null || __instance.giantess.footStats == null || Armature.shakeFalloffCurve == null) return;

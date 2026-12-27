@@ -39,6 +39,7 @@ flowchart TB
 | `LFGamepad.dll` | this repo, packed by `pack.sh` | yes |
 | Controller | see the supported list in the [README](../README.md) | yes |
 | Steam Input | Steam | only for the Steam Controller, Steam Deck, or other pads used through Steam |
+| Handle With Care | its own release | optional: its touches and keys are put on the pad |
 | LethalFantasy VirtualReality | its own release | optional: shows a button help line in its menu panel |
 
 The mod needs no extra driver or library: it uses what Windows already has. The VR mod finds `Pad.Connected` and
@@ -108,8 +109,10 @@ the giant's height and distance, so large ones are felt from further away.
 | | `GamepadMenu` | Runs every frame: menu control, the pause button, and the rumble update |
 | | `GamepadKeys` | Buttons to game actions |
 | | `GamepadAxes` | Analog movement from the left stick |
-| | `GamepadTurn` | Smooth or snap turning from the right stick |
+| | `GamepadTurn` | Smooth or snap turning, and looking up and down, from the right stick |
 | | `GamepadPrompts` | Adds the pad button to the game's prompts ("E / Square") |
+| `HandleWithCare.cs` | `HandleWithCare` | In the lobby, holds the real mouse buttons and keys that mod reads |
+| | `VrMod` | Asks the VR mod if VR is on |
 | `Touchpad.cs` | `Touchpad` | DualShock 4 and DualSense touchpad as a mouse in menus |
 | `Rumble.cs` | `Rumble` | Mixes the rumble pulses and sends them to the pad |
 | | `Ds4` | Finds the DualShock 4 or DualSense and writes rumble to it over USB |

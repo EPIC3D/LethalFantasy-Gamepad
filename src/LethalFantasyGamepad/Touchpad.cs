@@ -15,7 +15,7 @@ namespace LethalFantasyGamepad
         static volatile bool touching;
         static int x, y;          // raw touch position (written by the reader thread)
         static int lastX, lastY; static bool wasTouching;
-        static bool started;
+        static volatile bool started;
 
         internal static void Start(string path, bool ds5)
         {
@@ -37,7 +37,8 @@ namespace LethalFantasyGamepad
                     int off = ds5 ? 33 : 35;   // first touch point (report id 0x01, USB)
                     while (true)
                     {
-                        if (!ReadFile(h, buf, buf.Length, out int n, IntPtr.Zero) || n < off + 4) { Thread.Sleep(100); continue; }
+                        if (!ReadFile(h, buf, buf.Length, out int n, IntPtr.Zero)) { Plugin.Log.LogInfo("Touchpad: controller unplugged."); return; }
+                        if (n < off + 4) { Thread.Sleep(100); continue; }
                         if (buf[0] != 0x01) continue;
                         bool t = (buf[off] & 0x80) == 0;
                         if (t)
@@ -50,6 +51,7 @@ namespace LethalFantasyGamepad
                 }
             }
             catch (Exception e) { Plugin.Log.LogWarning("Touchpad: " + e.Message); }
+            finally { touching = false; started = false; }   // Start works again after a replug
         }
 
         /// Called each frame in menus: finger movement moves the OS cursor.

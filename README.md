@@ -34,11 +34,11 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 | Pad (Xbox / PlayStation) | In play | In menus |
 |---|---|---|
 | Left stick | move (analog) | cursor |
-| Right stick | turn (smooth or snap) | scroll |
+| Right stick | turn (smooth or snap), look up / down (not in VR) | scroll |
 | A / Cross | jump | click |
-| B / Circle | crouch | back |
+| B / Circle | crouch | back, close the bag |
 | X / Square | interact (E) | |
-| Y / Triangle | inventory | |
+| Y / Triangle | inventory | close the bag |
 | RT / R2 | use | |
 | LT / L2 | throw | |
 | LB, RB / L1, R1 | inventory left / right | |
@@ -46,6 +46,22 @@ fan-made mod and is not affiliated with or endorsed by the game's creator.
 | D-pad down, Back / Share | drop | cursor (D-pad) |
 | Start / Options | pause | pause |
 | Touchpad (PS) | | cursor, click |
+
+### With Handle With Care
+
+In the lobby, with [Handle With Care](https://github.com/EPIC3D/LethalFantasy-HandleWithCare) installed (0.11.0 or later for all of it):
+
+| Pad (Xbox / PlayStation) | Does |
+|---|---|
+| RT / R2 | touch; hold and move the view to stroke (left mouse button) |
+| LT / L2 | the second hand (right mouse button) |
+| R3 | walk key: tap = come / go there, double tap = follow, hold = go home |
+| D-pad up | listen at her tummy (`L`) |
+| X / Square | take things, and in her hand: put me down |
+| A / Cross, repeatedly | wriggle free from under her foot |
+| Right stick up / down, left / right | nod for yes, shake for no (with `SnapTurn` = 0) |
+
+The prompts on screen still name the keyboard key. Not tested with a real controller yet.
 
 ## Supported controllers
 
@@ -63,7 +79,7 @@ Unzip into the game folder ([BepInEx 5](https://github.com/BepInEx/BepInEx/relea
 ## Settings
 
 In the game's MODS tab (LF Mod Menu) or `BepInEx/config/com.epicopy.lethalfantasygamepad.cfg`:
-`Enabled`, `Rumble` (strength, 0 = off), `Deadzone`, `TurnSpeed`, `SnapTurn` (degrees, 0 = smooth),
+`Enabled`, `Rumble` (strength, 0 = off), `Deadzone`, `TurnSpeed`, `LookSpeed` (0 = off), `InvertLook`, `SnapTurn` (degrees, 0 = smooth),
 `CursorSpeed`, `TouchpadSpeed`. In VR set only one snap turn: this mod's `SnapTurn` or the VR mod's
 `Comfort.SnapTurnDegrees`.
 

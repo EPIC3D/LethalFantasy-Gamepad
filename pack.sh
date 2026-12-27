@@ -11,7 +11,7 @@ mkdir -p "$P"
 cp src/LethalFantasyGamepad/bin/Release/netstandard2.1/LFGamepad.dll "$P/"
 cp README.md CHANGELOG.md "$OUT/" 2>/dev/null || true
 echo "Packed: $OUT"
-ZIP="dist/LethalFantasy-Gamepad-0.1.0.zip"
+ZIP="dist/LethalFantasy-Gamepad-0.1.1.zip"
 rm -f "$ZIP"
 python -c "import os,sys,zipfile
 o,src=sys.argv[1],sys.argv[2]

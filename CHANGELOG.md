@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1 - 2026-12-27 (game beta 1.0.3)
+> **The new parts were not tested with a real controller.** Reports are welcome.
+
+- New: the right stick also looks up and down on the flat screen (`LookSpeed`, `InvertLook`). In VR your head does that.
+- New: works with Handle With Care 0.11.0 in the lobby. RT / R2 touches and strokes, LT / L2 is the second hand,
+  R3 is its walk key (tap, double tap, hold), D-pad up listens at her tummy, A / Cross wriggles you free, and
+  X / Square asks to be put down while you are in her hand. Its own key settings are used.
+- Fixed: a distant giant footstep rumbled twice with RealityCheck's quake delay on. The rumble now comes only
+  with the actual ground shake, and stays silent when another mod mutes the step.
+- Fixed: the bag could not be closed from the pad (B / Circle opened the pause menu instead). Y / Triangle and
+  B / Circle now close it.
+- Fixed: a button still held when a menu closes no longer acts in play (B / Circle made you crouch).
+- Fixed: DualShock 4 / DualSense touchpad did not work after replugging the controller, or when it was plugged in
+  after the game started.
+- Fixed: clicks and keys could go to another program when the game window was not in front.
+- Fixed: the short full-power kick at the start of each rumble ignored the `Rumble` strength setting.
+
 ## 0.1.0 - 2026-12-19 (game beta 1.0.3)
 First release.
 - Gamepad input for every game action (keyboard and mouse keep working), analog movement, right stick
