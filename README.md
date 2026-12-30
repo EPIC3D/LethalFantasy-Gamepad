@@ -78,7 +78,8 @@ Unzip into the game folder ([BepInEx 5](https://github.com/BepInEx/BepInEx/relea
 
 ## Settings
 
-In the game's MODS tab (LF Mod Menu) or `BepInEx/config/com.epicopy.lethalfantasygamepad.cfg`:
+In the game's MODS tab (LF Mod Menu) or `BepInEx/config/gamepad.cfg`
+(up to 0.1.1: `com.epicopy.lethalfantasygamepad.cfg`; renamed at the first start):
 `Enabled`, `Rumble` (strength, 0 = off), `Deadzone`, `TurnSpeed`, `LookSpeed` (0 = off), `InvertLook`, `SnapTurn` (degrees, 0 = smooth),
 `CursorSpeed`, `TouchpadSpeed`. In VR set only one snap turn: this mod's `SnapTurn` or the VR mod's
 `Comfort.SnapTurnDegrees`.

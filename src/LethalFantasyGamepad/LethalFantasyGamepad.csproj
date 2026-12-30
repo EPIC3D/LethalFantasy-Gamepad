@@ -6,7 +6,7 @@
     <Nullable>disable</Nullable>
     <AssemblyName>LFGamepad</AssemblyName>
     <RootNamespace>LethalFantasyGamepad</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
   </PropertyGroup>
   <PropertyGroup>
     <ManagedDir>$(LethalFantasyDir)\LethalFantasy_Data\Managed</ManagedDir>

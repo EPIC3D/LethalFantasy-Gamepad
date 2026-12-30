@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 - 2026-12-30 (game beta 1.0.3)
+- The settings file is now `BepInEx/config/gamepad.cfg`. At the first start the mod renames the old
+  `com.epicopy.lethalfantasygamepad.cfg`, so your settings are kept.
+- The mod is called "Gamepad" in the game's MODS tab.
+- Ready for the [LethalFantasy Mod Manager](https://github.com/EPIC3D/LethalFantasy-ModManager): the release is
+  signed and says which game versions it was tested with (`game-versions.txt`).
+
 ## 0.1.1 - 2026-12-27 (game beta 1.0.3)
 > **The new parts were not tested with a real controller.** Reports are welcome.
 

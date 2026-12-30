@@ -5,18 +5,47 @@ using HarmonyLib;
 
 namespace LethalFantasyGamepad
 {
-    [BepInPlugin(Guid, "LethalFantasy Gamepad", "0.1.1")]
+    [BepInPlugin(Guid, "Gamepad", "0.1.2")]
     public class Plugin : BaseUnityPlugin
     {
+        // Never change it: the Mod Manager and other mods know the mod by this ID.
         public const string Guid = "com.epicopy.lethalfantasygamepad";
 
         internal static ManualLogSource Log;
         internal static ConfigEntry<bool> Enabled, InvertLook, LogRaw;
         internal static ConfigEntry<float> TouchpadSpeed, RumbleStrength, Deadzone, TurnSpeed, LookSpeed, CursorSpeed, SnapTurnDegrees;
 
+        /// <summary>Settings in BepInEx/config/gamepad.cfg (BepInEx itself would name the file after the GUID).</summary>
+        private static ConfigFile cfg;
+        /// <summary>The Mod Menu reads this, as the settings are not in the plugin's own Config.</summary>
+        public static System.Collections.Generic.IEnumerable<ConfigEntryBase> ModMenuEntries =>
+            cfg == null ? new ConfigEntryBase[0] : System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(cfg, kv => kv.Value));
+
+        /// <summary>Opens the settings file; the one of versions up to 0.1.1 is renamed, so its settings are kept.</summary>
+        private ConfigFile OpenConfig()
+        {
+            string file = System.IO.Path.Combine(Paths.ConfigPath, "gamepad.cfg");
+            string old = System.IO.Path.Combine(Paths.ConfigPath, Guid + ".cfg");
+            if (!System.IO.File.Exists(file) && System.IO.File.Exists(old))
+            {
+                try
+                {
+                    System.IO.File.Move(old, file);
+                    Log.LogInfo("Settings moved from " + Guid + ".cfg to gamepad.cfg");
+                }
+                catch (System.Exception e)
+                {
+                    Log.LogWarning("Settings file not renamed, using the old one: " + e.Message);
+                    file = old;
+                }
+            }
+            return cfg = new ConfigFile(file, true, Info.Metadata);
+        }
+
         void Awake()
         {
             Log = Logger;
+            var Config = OpenConfig();   // hides the plugin's own Config on purpose
             Enabled = Config.Bind("General", "Enabled", true, "Gamepad support (Xbox via XInput, DualShock 4 / generic via the Windows joystick API). Left stick move, right stick turn, A jump, B crouch, X interact, Y inventory, RT use, LT throw, LB/RB inventory, L3 sprint, D-pad down / Back drop, Start pause. Menus: stick moves the cursor, A clicks, B back.");
             RumbleStrength = Config.Bind("General", "Rumble", 1f, new ConfigDescription("Rumble strength for explosions, giant footsteps, hits (0 = off).", new AcceptableValueRange<float>(0f, 2f)));
             Deadzone = Config.Bind("General", "Deadzone", 0.2f, new ConfigDescription("Stick deadzone.", new AcceptableValueRange<float>(0f, 0.9f)));
