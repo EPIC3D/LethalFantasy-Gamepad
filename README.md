@@ -1,4 +1,13 @@
-<p align="center"><img src="assets/gamepad_banner.svg" alt="LethalFantasy – Controller Support" width="600"></p>
+<p align="center">
+  <img src="assets/gamepad_banner.svg" alt="LethalFantasy Gamepad" width="600">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-Gamepad/total?color=green&label=Total%20Downloads" alt="Total Downloads">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-Gamepad/latest/total?color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+</p>
+
+<br>
 
 # Gamepad – controller support for LethalFantasy
 
